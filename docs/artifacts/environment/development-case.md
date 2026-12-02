@@ -386,11 +386,13 @@ end note
 ## Guidelines and Procedures
 ### The project's contribution contract
 
-The contract for how a change is requested, labelled, reviewed and merged in this repository is **`docs/CONTRIBUTING.md`**, published and kept by the Process Engineer. It is the single entry point for any role or person contributing here, and it holds over any other guide in the repository. Its first line states that precedence.
+The contract for how a change is requested, labelled, reviewed and merged in this repository is **`docs/CONTRIBUTING.md`**, published and kept by the Process Engineer. It is the single entry point for any role or person contributing here, and it holds over any other guide in the repository; its first line states that precedence.
 
-The repository also carries an upstream contributor guide at the root, inherited with the fork. It is **evidence of how the system was worked on** — a record of the upstream project's conventions and of the PHP versions and test tooling it targets — and it is not a rule in force for this project's roles.
+The repository also carries the upstream contributor guide at its root, inherited with the fork. It is **evidence of how the system was worked on** — the upstream project's conventions, and the PHP versions and test tooling it targets — and it is not a rule in force for this project's roles. Where the two disagree, `docs/CONTRIBUTING.md` governs.
 
-**Stakeholder's decision, given 2026-12-02.** Asked whether the upstream `CONTRIBUTING.md` at the repository root should stay untouched or gain a pointer to the project's contract, the stakeholder answered **"Yes"** to adding one line at its very top pointing contributors to `docs/CONTRIBUTING.md`, with the rest of their text unchanged. That line is published and the owner's text stands word for word beneath it. The question is closed; it is not asked again.
+**Decision on the owner's guide, closed 2026-12-02.** Asked whether the upstream `CONTRIBUTING.md` at the repository root should stay exactly as written or gain a pointer to the project's contract, the stakeholder answered **"Yes"** to one line at its very top pointing contributors to `docs/CONTRIBUTING.md`, every word of the owner's own text unchanged beneath it. That decision stands: the root guide is never otherwise edited without the stakeholder's word, and this question is not asked again.
+
+**What the contract covers, and what it does not.** Five parts: how a change is requested and the label set; where the branching and deployment rules are; test conventions; code conventions, each taken as written from the file that establishes it; and what a review checks. Discipline guideline content lives there, not in this document — the Software Architect's mechanisms, the Database Designer's migration rules, the Test Designer's test conventions and the UI Designer's conventions are those roles' to state, and this Development Case references their file rather than restating them.
 
 ### Tool references — path and owning role
 
