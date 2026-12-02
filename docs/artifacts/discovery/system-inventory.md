@@ -1,7 +1,6 @@
 ## Document Control
-
 - **Phase:** Survey (sprint zero), Iteration 1, Cycle 1
-- **Status:** Draft — Documentation recorded; Perimeter, Technology and Size, Persistent Data, History, Anomalies, Priorities and Coverage not yet recorded
+- **Status:** Draft — Perimeter, Technology and Size, Persistent Data, Documentation, History, Anomalies, Priorities, Coverage and Traceability recorded; not yet reviewed
 - **Milestone Target:** end-of-Survey milestone, not yet achieved
 
 ## Documentation
