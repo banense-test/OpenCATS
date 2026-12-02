@@ -460,6 +460,56 @@ Every top-level area of the tree, and whether this iteration read it, sampled it
 | `docs/`, `.iari/` | 7 | Read — every document's currency checked against the code or configuration that could falsify it (see Documentation) | The full text of `docs/CONTRIBUTING.md` beyond its stated coverage, and `docs/chart-migration.md` and `docs/security/idor-assessment.md` beyond their claims, were not read line by line; each was tested against the code it describes. |
 
 ## Traceability
-
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
+| EP-001 | — | — | — |
+| EP-002 | — | — | — |
+| EP-003 | — | — | — |
+| EP-004 | — | — | — |
+| EP-005 | — | — | — |
+| EP-006 | — | — | — |
+| EP-007 | — | — | — |
+| EP-008 | — | — | — |
+| EP-009 | — | — | — |
+| EP-010 | — | — | — |
+| EP-011 | — | — | — |
+| EP-012 | — | — | — |
+| EP-013 | — | — | — |
+| EP-014 | — | — | — |
+| EP-015 | — | — | — |
+| EP-016 | — | — | — |
+| EP-017 | — | — | — |
+| EP-018 | — | — | — |
+| EP-019 | — | — | — |
+| EP-020 | — | — | — |
+| EP-021 | — | — | — |
+| EP-022 | — | — | — |
+| EP-023 | — | — | — |
+| EP-024 | — | — | — |
+| EP-025 | — | — | — |
+| EP-026 | — | — | — |
+| EP-027 | — | — | — |
+| EP-028 | — | — | — |
+| EP-029 | — | — | — |
+| EP-030 | — | — | — |
+| EP-031 | — | — | — |
+| AN-001 | — | — | EP-022, EP-023, EP-025, EP-026, EP-028 |
+| AN-002 | — | — | EP-025, EP-029 |
+| AN-003 | — | — | EP-014, EP-019 |
+| AN-004 | — | — | EP-030 |
+| AN-005 | — | — | EP-031 |
+| AN-006 | — | — | — |
+| AN-007 | — | — | — |
+| AN-008 | — | — | — |
+| AN-009 | — | — | EP-017, EP-019 |
+| AN-010 | — | — | EP-001, EP-002 |
+| AN-011 | — | — | EP-005, EP-016 |
+| AN-012 | — | — | EP-028 |
+| AN-013 | — | — | EP-014, EP-028 |
+| AN-014 | — | — | EP-027 |
+| AN-015 | — | — | — |
+| AN-016 | — | — | EP-024 |
+| AN-017 | — | — | EP-005 |
+| AN-018 | — | — | — |
+| AN-019 | — | — | EP-019 |
+
