@@ -384,12 +384,13 @@ end note
 **Collaboration obligations that keep the tailoring honest.** The DC states which artifacts are produced and by whom; the technical content of each discipline's guidelines belongs to the discipline's own expert and lives in `docs/CONTRIBUTING.md`, not here. Concretely: the Software Architect's mechanisms and the Design Model conventions are the Architect's and the Designer's to set; the DBA's migration and upgrade rules are the Database Designer's; the test conventions are the Test Designer's; the UI conventions are the UI Designer's. Where this DC and a discipline guideline disagree, the discipline expert's input is integrated into this DC rather than overridden by it.
 
 ## Guidelines and Procedures
-
 ### The project's contribution contract
 
-The contract for how a change is requested, labelled, reviewed and merged in this repository is **`docs/CONTRIBUTING.md`**, published and kept by the Process Engineer. It is the single entry point for any role or person contributing here, and it holds over any other guide in the repository.
+The contract for how a change is requested, labelled, reviewed and merged in this repository is **`docs/CONTRIBUTING.md`**, published and kept by the Process Engineer. It is the single entry point for any role or person contributing here, and it holds over any other guide in the repository. Its first line states that precedence.
 
-The repository also carries an upstream contributor guide at the root, inherited with the fork. It is **evidence of how the system was worked on** — a record of the upstream project's conventions and of the PHP versions and test tooling it targets — and it is not a rule in force for this project's roles. It is preserved as it stands; any change to it is the stakeholder's decision, recorded here when given.
+The repository also carries an upstream contributor guide at the root, inherited with the fork. It is **evidence of how the system was worked on** — a record of the upstream project's conventions and of the PHP versions and test tooling it targets — and it is not a rule in force for this project's roles.
+
+**Stakeholder's decision, given 2026-12-02.** Asked whether the upstream `CONTRIBUTING.md` at the repository root should stay untouched or gain a pointer to the project's contract, the stakeholder answered **"Yes"** to adding one line at its very top pointing contributors to `docs/CONTRIBUTING.md`, with the rest of their text unchanged. That line is published and the owner's text stands word for word beneath it. The question is closed; it is not asked again.
 
 ### Tool references — path and owning role
 
@@ -433,3 +434,4 @@ Process questions are answered within the iteration. A role blocked by an ambigu
 ### Process improvement loop
 
 Every iteration closes with the Development Case re-examined against this iteration's evidence: findings from the Review Record, defects recorded as change requests, token and elapsed-time actuals, and what the roles reported as friction. Each change to this document traces to one of those, and an iteration with no such evidence leaves the Development Case as it stands — re-writing a process that is not failing is rework, not improvement.
+
