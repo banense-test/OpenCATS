@@ -1,3 +1,5 @@
+For how a change is requested, labelled and reviewed in this repository, see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md), which holds over any other guide in it.
+
 # Contributing to OpenCATS
 
 Thank you for considering contributing to OpenCATS.
