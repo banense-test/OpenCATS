@@ -181,7 +181,6 @@ The stages the Development Case runs in Excavation, over the areas in the order 
 | 5 | Project Management (Medium) | Iteration Plan | Project Manager | Iteration Plan | — | Plans Consolidation as the milestone sequence above, in detail when Excavation closes |
 
 ## Resources
-
 ### Roles at work in this iteration
 
 | Role | Discipline | Stage run this iteration | Artifact or output |
@@ -195,7 +194,7 @@ The stages the Development Case runs in Excavation, over the areas in the order 
 
 Three roles of the 26-role baseline are outside this project's working set: BusinessProcessAnalyst and BusinessReviewer (Business Modeling inactive, `business-process-led = false`) and CapsuleDesigner (`real-time-system = false`) — Development Case, Roles and Ownership. No role is added or merged.
 
-Twenty of the twenty-six risks of the Risk List have their cause in the existing system and carry `decided from Inception` in place of a strategy; the SBC review weighs them. One, R024, is avoided by the Excavation stages above; R023 and R026 are accepted inside the Project Manager's authority. The register requests no acceptance grant from the stakeholder this iteration.
+Twenty-three of the twenty-six risks of the Risk List have their cause in the existing system and carry `decided from Inception` in place of a strategy; the SBC review weighs them. One, R024, is avoided by the Excavation stages above; R023 and R026 are accepted inside the Project Manager's authority. The register requests no acceptance grant from the stakeholder this iteration.
 
 ### Opportunities — what the first contact found that helps
 
