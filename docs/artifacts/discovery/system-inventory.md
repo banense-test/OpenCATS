@@ -1,8 +1,8 @@
 ## Document Control
-
 - **Phase:** Survey (sprint zero), Iteration 1, Cycle 1
-- **Status:** Draft — Documentation recorded; Perimeter, Technology and Size, Persistent Data, History, Anomalies, Priorities and Coverage recorded in this iteration. Awaiting review.
+- **Status:** Draft — every section recorded in this iteration: Documentation, Perimeter, Technology and Size, Persistent Data, History, Anomalies, Priorities and Coverage, with the two open questions of the previous turn closed by the stakeholder's answers of 2026-12-03. Awaiting review.
 - **Milestone Target:** end-of-Survey milestone, not yet achieved
+- **Decisions recorded in this artifact:** job-board feeds retained as they are (2026-12-02); version check and its payload retained, "Nothing is disabled" (2026-12-02); production runs nginx (2026-12-03); plain-text CV egress to the external parser stands as the stakeholder stated it (2026-12-03)
 
 ## Perimeter
 OpenCATS is one PHP application with two faces: an authenticated back office for Cuba Corp's recruiters and hiring managers, and a public careers portal with job feeds for candidates and for whoever fetches the feed URL. Both faces run through the same front controllers and the same 41,415-line legacy library; no service boundary separates them. The boundary below is drawn from the files, not from the packaging.
