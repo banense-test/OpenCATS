@@ -5,7 +5,6 @@
 - **Milestone Target:** end-of-Survey milestone, not yet achieved
 
 ## Perimeter
-
 OpenCATS is one PHP application with two faces: an authenticated back office for Cuba Corp's recruiters and hiring managers, and a public careers portal with job feeds for candidates and job boards. Both faces run through the same front controllers and the same 41,415-line legacy library; no service boundary separates them. The boundary below is drawn from the files, not from the packaging.
 
 ```plantuml
@@ -170,11 +169,11 @@ end note
 |---|---|---|
 | Candidates (public, unauthenticated) | Service — HTTP to the careers portal, from `careers/index.php` and `index.php?m=careers` | `careers/index.php:11-19`; `modules/careers/CareersUI.php:45-55`; `.iari/README.md:11` |
 | Recruiters, hiring managers and administrators (authenticated) | Service — HTTP to the front controller and the AJAX dispatcher | `index.php:100-260`; `ajax.php:20-190`; `modules/login/LoginUI.php:117-296` |
-| IT Operations | File — command-line execution of the queue runner and shell scripts; no web surface | `QueueCLI.php:10-16`; `scripts/`; `.iari/README.md:10` |
-| Job boards (Indeed and SimplyHired as shipped) | Service — inbound HTTP GET of the XML feed; outbound POST to each feed's configured `post_url` | `modules/xml/XmlUI.php:79-295`; `lib/XmlJobExport.php:85-88`; `db/cats_schema.sql` (`xml_feeds`, `xml_feed_submits`) |
+| IT Operations | File — command-line execution of the queue runner and shell scripts; no web surface | `QueueCLI.php:10-16`; `scripts/`; `.iiari/README.md:10` |
+| Anonymous feed readers — job boards, aggregators and anyone else holding the URL (indeed and SimplyHired rows ship in `xml_feeds`) | Service — unauthenticated inbound HTTP GET of the RSS and XML feeds; the XML module sets `_authenticationRequired = false` and each fetch is logged. No outbound submission to a board is implemented. | `modules/xml/XmlUI.php:29-36`; `modules/xml/XmlUI.php:79-295`; `modules/rss/RssUI.php:17-125`; `db/cats_schema.sql` (`xml_feeds`, `xml_feed_submits`) |
 | catsone.com update and telemetry service | Remote call — plain socket HTTP GET to `www.catsone.com:80` carrying version, UID, PHP version, server software, user agent, site name and active-user count | `lib/NewVersionCheck.php:174-200`; `lib/NewVersionCheck.php:58-100`; `db/cats_schema.sql` (`system`) |
 | Sphinx full-text search daemon | Service — MySQL-protocol connection to `SPHINX_HOST:SPHINX_PORT` (3312); dormant because `ENABLE_SPHINX` is false | `config.php:78-85`; `lib/Search.php:1776-1970`; `config/sphinx/sphinx.conf` |
-| External résumé-parsing SOAP service | Remote call — `SoapClient` bound to `wsdl/parse.wsdl` and `wsdl/status.wsdl` | `lib/ParseUtility.php:30-43`; `lib/ParseUtility.php:120-161`; `wsdl/parse.wsdl` |
+| External résumé-parsing SOAP service at `http://soap.resfly.com/parse.php` | Remote call — `SoapClient` bound to `wsdl/parse.wsdl`, whose `soap:address` fixes the host; the whole CV text is sent as the `contents` part. The host is not configurable and the connection is not secured. | `wsdl/parse.wsdl` (`soap:address`); `lib/ParseUtility.php:30-43`; `lib/ParseUtility.php:67-118`; `wsdl/status.wsdl` |
 | LDAP directory | Service — `ldap_connect`, bind and search; used only when `AUTH_MODE` is `ldap` | `lib/LDAP.php:38-107`; `config.php:18-21`; `config.php:186-193` |
 | SMTP relay or sendmail | Messaging — PHPMailer over SMTP, or the `sendmail` binary | `lib/Mailer.php:166-247`; `config.php:145-170` |
 | Text-conversion executables (antiword, pdftotext, html2text, unrtf) | File — shell execution of configured binaries against an uploaded document | `lib/DocumentToText.php:328-365`; `config.php:38-56`; `lib/InstallationTests.php:615-812` |
