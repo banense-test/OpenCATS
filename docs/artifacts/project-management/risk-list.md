@@ -122,7 +122,6 @@ end note
 | R026 | The SBC milestone review is the project's first human gate and its queue time is unmeasured. The Development Case bounds it at 14 days, after which the process suspends and nothing is auto-filled; a gate that waits past that stops the project rather than merely delaying an iteration. | Development Case — Measurement policy | 3 | 2 | 6 | Moderate | accept | Project Manager |
 
 ## Risk Mitigation and Contingency
-
 ### Accepted risks — mitigation and contingency
 
 | ID | Magnitude | Mitigation | Contingency | Grant |
@@ -138,7 +137,7 @@ end note
 
 ### Risks recorded but not classified to a strategy: `decided from Inception`
 
-Twenty of the twenty-six risks have their cause in the existing system, or threaten work the stakeholder decided from Inception on, and no stage of the sprint zero removes such a cause — no stage of Survey, Excavation or Consolidation changes the system. Each carries `decided from Inception`; its acceptance is not asked here, and the SBC milestone review weighs it. Inception gives each one its strategy.
+Twenty-three of the twenty-six risks have their cause in the existing system, or threaten work the stakeholder decided from Inception on, and no stage of the sprint zero removes such a cause — no stage of Survey, Excavation or Consolidation changes the system. Each carries `decided from Inception`; its acceptance is not asked here, and the SBC milestone review weighs it. Inception gives each one its strategy. The remaining three are R024 (avoided — see above) and R023 and R026 (accepted, Moderate).
 
 | Group | Risks | What the SBC milestone review weighs them against |
 |---|---|---|
@@ -149,6 +148,8 @@ Twenty of the twenty-six risks have their cause in the existing system, or threa
 | Structural weight in the code that prices every future change | R009, R010, R011, R013 | The declared changes — retention and erasure, Entra ID sign-in, the CV access audit trail — all land in these classes |
 | Exposures the stakeholder decided to keep as they are | R004, R016, R020 | The recorded decisions of 2026-12-02 and 2026-12-03; recorded so the DPO and the business see them, not to reopen them |
 | Dormant, unread or mis-named machinery | R012, R017, R019, R021 | The completeness of the delivered record and the reliability of résumé text extraction |
+
+The Risk Register's strategy column therefore reads: 21 risks from the anomalies, plus R022 and R025, as `decided from Inception`; R024 as `avoid`; R023 and R026 as `accept`. No risk is unclassified and none is retired.
 
 ## Traceability
 
