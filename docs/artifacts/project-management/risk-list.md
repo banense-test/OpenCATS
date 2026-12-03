@@ -5,7 +5,6 @@
 - **Owner:** Project Manager — curator of this register from Survey on
 
 ## Risk Classification
-
 Every risk is scored on the IARI risk scale (Development Case §9.10): probability 1–5 and impact 1–5, each defined below; the magnitude is the band its exposure falls in and is never chosen. This register defines no scale of its own.
 
 ```plantuml
@@ -82,13 +81,15 @@ end note
 
 | Magnitude | Exposure | Risks | Count | Acceptance is the stakeholder's to grant |
 |---|---|---|---|---|
-| High | 15 to 25 | R001, R002, R003, R005, R007, R009, R010, R011, R014, R015, R018, R022, R025 | 13 | yes — all carry `decided from Inception` in Survey |
-| Significant | 9 to 12 | R004, R006, R013, R016, R019, R021, R024 | 7 | yes — R024 is avoided, the rest carry `decided from Inception` |
-| Moderate | 5 to 8 | R008, R012, R017, R020, R023, R026 | 6 | no — R023 and R026 are accepted by the project |
+| High | 15 to 25 | R001, R002, R003, R005, R007, R009, R010, R011, R014, R015, R018, R022, R025 | 13 | yes — all thirteen carry `decided from Inception` in Survey |
+| Significant | 9 to 12 | R004, R006, R013, R016, R019, R021, R024 | 7 | yes — R024 is avoided, the other six carry `decided from Inception` |
+| Moderate | 5 to 8 | R008, R012, R017, R020, R023, R026 | 6 | no — R023 and R026 are accepted inside the Project Manager's authority |
 | Minor | 3 to 4 | — | 0 | no |
 | Low | 1 to 2 | — | 0 | no |
 
-**No acceptance grant is requested this iteration, and none is self-granted.** No risk here whose cause lies in the existing system could be retired by any stage of the sprint zero, because no stage of Survey, Excavation or Consolidation changes the system: each carries `decided from Inception` in place of a strategy, which is the classification the sprint zero prescribes, and the SBC milestone review weighs all twenty of them. The two risks this register does accept (R023, R026) are Moderate, where acceptance is the Project Manager's. The register therefore holds no accepted High or Significant risk without a grant.
+**Strategy count over the twenty-six entries:** twenty-three `decided from Inception` (the twenty-one anomaly risks R001–R021, plus R022 the failing build and R025 the unestablished SOAP-extension fact), one `avoid` (R024, by the Excavation stages named under Risk Mitigation and Contingency), two `accept` (R023 and R026). No entry is unclassified and none is retired.
+
+**No acceptance grant is requested this iteration, and none is self-granted.** No risk here whose cause lies in the existing system could be retired by any stage of the sprint zero, because no stage of Survey, Excavation or Consolidation changes the system: each carries `decided from Inception` in place of a strategy, which is the classification the sprint zero prescribes, and the SBC milestone review weighs all twenty-three. The only risks this register accepts (R023, R026) are Moderate, where acceptance is the Project Manager's. The register therefore holds no accepted High or Significant risk without the stakeholder's own grant.
 
 ## Risk Register
 
