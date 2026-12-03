@@ -147,6 +147,24 @@ end note
 @enduml
 ```
 
+### External actors and systems
+
+| External actor or system | Reached through | Anchor |
+|---|---|---|
+| Candidates (public, unauthenticated) | Service — HTTP to the careers portal, from `careers/index.php` and `index.php?m=careers` | `careers/index.php:11-19`; `modules/careers/CareersUI.php:45-55`; `.iari/README.md:11` |
+| Recruiters, hiring managers and administrators (authenticated) | Service — HTTP to the front controller and the AJAX dispatcher | `index.php:100-260`; `ajax.php:20-190`; `modules/login/LoginUI.php:117-296` |
+| IT Operations | File — command-line execution of the queue runner and shell scripts; no web surface | `QueueCLI.php:10-16`; `scripts/`; `.iari/README.md:10` |
+| Anonymous feed readers — job boards, aggregators and anyone else holding the URL (Indeed and SimplyHired rows ship in `xml_feeds`) | Service — unauthenticated inbound HTTP GET of the RSS and XML feeds; the XML module sets `_authenticationRequired = false` and logs each fetch. No outbound submission to a board is implemented. | `modules/xml/XmlUI.php:29-36`; `modules/xml/XmlUI.php:79-295`; `modules/rss/RssUI.php:17-125`; `db/cats_schema.sql` (`xml_feeds`, `xml_feed_submits`) |
+| catsone.com update and telemetry service | Remote call — plain socket HTTP GET to `www.catsone.com:80` carrying version, UID, PHP version, server software, user agent, site name and active-user count | `lib/NewVersionCheck.php:174-200`; `lib/NewVersionCheck.php:58-100`; `db/cats_schema.sql` (`system`) |
+| Sphinx full-text search daemon | Service — MySQL-protocol connection to `SPHINX_HOST:SPHINX_PORT` (3312); dormant because `ENABLE_SPHINX` is false | `config.php:78-85`; `lib/Search.php:1776-1970`; `config/sphinx/sphinx.conf` |
+| External résumé-parsing SOAP service at `http://soap.resfly.com/parse.php` | Remote call — `SoapClient` bound to `wsdl/parse.wsdl`, whose `soap:address` fixes the host; the whole CV text is sent as the `contents` part. The host is not configurable and the connection is not secured. | `wsdl/parse.wsdl` (`soap:address`); `lib/ParseUtility.php:30-43`; `lib/ParseUtility.php:67-118`; `wsdl/status.wsdl` |
+| LDAP directory | Service — `ldap_connect`, bind and search; used only when `AUTH_MODE` is `ldap` | `lib/LDAP.php:38-107`; `config.php:18-21`; `config.php:186-193` |
+| SMTP relay or sendmail | Messaging — PHPMailer over SMTP, or the `sendmail` binary | `lib/Mailer.php:166-247`; `config.php:145-170` |
+| Text-conversion executables (antiword, pdftotext, html2text, unrtf) | File — shell execution of configured binaries against an uploaded document | `lib/DocumentToText.php:328-365`; `config.php:38-56`; `lib/InstallationTests.php:615-812` |
+| MariaDB server | Data manager — a single MySQLi connection built from `config.php` constants | `lib/DatabaseConnection.php:88-124`; `config.php:14-17` |
+| Upload filesystem (`upload/`) | File — attachments written to and read from hashed directories under the application root | `lib/FileUtility.php:455-480`; `lib/Attachments.php:1239-1324`; `upload/.htaccess` |
+| nginx web server | Service — the only process exposed to the network; terminates HTTP/HTTPS and forwards to PHP | `docker/nginx-opencats.conf`; `docker/docker-compose.yml:1-12` |
+
 ## Technology and Size
 
 One language stack, no application framework. Every area runs on the same PHP 8.4/8.5 runtime against MariaDB through hand-written SQL. Sizes are the measured outline of the tree at the commit read, not an estimate.
