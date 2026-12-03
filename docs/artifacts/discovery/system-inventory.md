@@ -232,7 +232,6 @@ end note
 | Automated test suites | Component | PHPUnit unit and integration suites, a Behat behavioural suite with a security profile, and the scripts that stand up the two-database test topology. | `src/OpenCATS/Tests/`: 48 files, 7,803 lines; `test/`: 24 files, 4,297 lines; `phpunit.xml.dist`; `test/behat.yml` |
 
 ## Technology and Size
-
 One language stack, no application framework. Every area runs on the same PHP 8.4/8.5 runtime against MariaDB through hand-written SQL. Sizes are the measured outline of the tree at the commit read, not an estimate.
 
 | Area | Language | Platform and frameworks, with version | Files | Anchor |
@@ -251,7 +250,7 @@ One language stack, no application framework. Every area runs on the same PHP 8.
 | `scripts/` — operational shell helpers | Shell, PHP | Bash; Sphinx indexer and searchd | 13 (341 lines of PHP) | `scripts/sphinx_reindex.sh`; `scripts/storeDeletedAttachments.sh`; `scripts/makeBackup.php` |
 | `wsdl/` — résumé-parser contracts | XML (WSDL) | SOAP 1.1; PHP `SoapClient` | 2 | `wsdl/parse.wsdl`; `wsdl/status.wsdl` |
 | `careers/`, `rss/`, `xml/` — public entry stubs | PHP | PHP | 3 (one each) | `careers/index.php`; `rss/index.php`; `xml/index.php` |
-| `attachments/`, `upload/`, `temp/`, `reports/` — guarded runtime directories | `.htaccess`, placeholder | Apache `.htaccess` directives | 5 | `upload/.htaccess`; `attachments/.htaccess`; `temp/.htaccess`; `reports/index.html` |
+| `attachments/`, `upload/`, `temp/`, `reports/` — runtime directories with `.htaccess` access rules | `.htaccess`, placeholder | Apache `.htaccess` directives — which do not take effect under nginx, the production web server (stakeholder answer 2026-12-03) | 5 | `upload/.htaccess`; `attachments/.htaccess`; `temp/.htaccess`; `reports/index.html`; `docker/nginx-opencats.conf` |
 | `images/` — static images | binary | n/a | 296 | `images/` |
 | `docs/` — delivery and process documents | Markdown | n/a | 3 of 6 by this project's roles | `docs/`; `docs/CONTRIBUTING.md` |
 | `optional-updates/` — optional Sphinx add-on | Markdown, PHP, configuration | Sphinx | 3 (224 lines) | `optional-updates/latest-sphinx-search/` |
