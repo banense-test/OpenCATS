@@ -165,6 +165,42 @@ end note
 | Upload filesystem (`upload/`) | File — attachments written to and read from hashed directories under the application root | `lib/FileUtility.php:455-480`; `lib/Attachments.php:1239-1324`; `upload/.htaccess` |
 | nginx web server | Service — the only process exposed to the network; terminates HTTP/HTTPS and forwards to PHP | `docker/nginx-opencats.conf`; `docker/docker-compose.yml:1-12` |
 
+### Entry points
+
+| ID | Entry point | Kind | Initiated by | Anchor |
+|---|---|---|---|---|
+| EP-001 | Front controller: authenticated module screens selected by `m=` | Screen | Recruiters, hiring managers, administrators | `index.php:230-260`; `lib/ModuleUtility.php:30-59` |
+| EP-002 | AJAX dispatcher: `ajax.php?f=<module>:<function>` | Service operation | Browser scripts of the back office | `ajax.php:120-190` |
+| EP-003 | Login, logout and forgotten-password reset (`m=login`) | Screen | All back-office users | `modules/login/LoginUI.php:28-348` |
+| EP-004 | Home dashboard, quick search and saved searches (`m=home`) | Screen | All back-office users | `modules/home/HomeUI.php:31-394` |
+| EP-005 | Candidate list, show, add, edit, search, résumé view and duplicate merge (`m=candidates`) | Screen | Recruiters, hiring managers | `modules/candidates/CandidatesUI.php:63-424`; `:558-842`; `:2112-2407`; `:3825-3964` |
+| EP-006 | Job order list, show, add, edit, pipeline and candidate consideration (`m=joborders`) | Screen | Recruiters | `modules/joborders/JobOrdersUI.php:76-346`; `:387-570`; `:1242-1365` |
+| EP-007 | Company (department) list, show, add and edit (`m=companies`) | Screen | Recruiters | `modules/companies/CompaniesUI.php:50-184`; `:227-490` |
+| EP-008 | Contact list, show, add, edit, cold-call list and vCard download (`m=contacts`) | Screen | Recruiters | `modules/contacts/ContactsUI.php:59-184`; `:1076-1087`; `:1175-1248` |
+| EP-009 | Activity list, search, add and edit (`m=activity`) | Screen | Recruiters, hiring managers | `modules/activity/ActivityUI.php:41-251` |
+| EP-010 | Saved lists and list membership (`m=lists`) | Screen | Recruiters, hiring managers | `modules/lists/ListsUI.php:51-370` |
+| EP-011 | Calendar month, week and day views and event editing (`m=calendar`) | Screen | Recruiters, hiring managers | `modules/calendar/CalendarUI.php:35-77`; `:330-743` |
+| EP-012 | Reports, graph view, job-order report, EEO report and PDF output (`m=reports`) | Report | Recruiters, administrators, EEO officer | `modules/reports/ReportsUI.php:34-108`; `:430-633` |
+| EP-013 | CSV export of a data item type (`m=export`) | Report | Site administrators and above | `modules/export/ExportUI.php:29-120` |
+| EP-014 | Attachment retrieval by ID and directory hash (`m=attachments`) | Service operation | Authenticated users with candidate access | `modules/attachments/AttachmentsUI.php:34-143` |
+| EP-015 | Delimited-file and bulk-résumé import, error view and revert (`m=import`) | Screen | Recruiters, administrators | `modules/import/ImportUI.php:55-242`; `:1346-2167` |
+| EP-016 | Settings and administration: users, site, mail, career portal, templates, tags, extra fields, backups, login activity, item history (`m=settings`) | Screen | Site administrators and above | `modules/settings/SettingsUI.php:204-890`; `:2347-2513` |
+| EP-017 | Careers portal: vacancy list, vacancy detail and template selection (`m=careers`, `careers/index.php`) | Screen | Candidates (public) | `modules/careers/CareersUI.php:57-1085`; `careers/index.php:11-19` |
+| EP-018 | Career portal candidate registration and login (`p=candidateLogin`) | Service operation | Candidates (public) | `modules/careers/CareersUI.php:1128-1157`; `:2059-2136` |
+| EP-019 | Career portal application submission (`p=onApplyToJobOrder`) | Service operation | Candidates (public) | `modules/careers/CareersUI.php:1610-2001` |
+| EP-020 | Career portal CAPTCHA image (`p=captcha`) | Service operation | Candidates (public) | `modules/careers/CareersUI.php:1167-1178` |
+| EP-021 | Career portal profile view and update (`p=registeredCandidateProfile`, `p=onRegisteredCandidateProfile`) | Service operation | Registered candidates | `modules/careers/CareersUI.php:1000-1200` |
+| EP-022 | RSS job feed (`rss/index.php`, `m=rss`) | Report | Anyone holding the URL (public, unauthenticated) | `rss/index.php:11-18`; `modules/rss/RssUI.php:31-124` |
+| EP-023 | XML job feed with selectable template (`xml/index.php`, `m=xml`, `t=<template>`) | Report | Anyone holding the URL (public, unauthenticated) | `xml/index.php:11-18`; `modules/xml/XmlUI.php:38-295`; `modules/xml/XmlUI.php:29-36` |
+| EP-024 | Submission of the XML feed to configured job boards — described by the shipped feed configuration and the `xml_feeds` rows, but **not performed**: `submitXMLFeeds()` is a single hook dispatch with no submission code, and no file calls it | Platform event | Nothing in the delivered code; the entry point has no implementation (AN-020) | `lib/XmlJobExport.php:85-88`; `lib/XmlJobExport.php:30-49`; `db/cats_schema.sql` (`xml_feeds`, `xml_feed_submits`) |
+| EP-025 | Installation and upgrade wizard (`installwizard.php`) | Screen | IT Operations, first installation or upgrade | `installwizard.php:1-40`; `modules/install/ajax/ui.php:1010-1178` |
+| EP-026 | Installer actions: system check, database connectivity, schema load, optional components, mail settings, maintenance (`ajax.php?f=install:*`) | Service operation | The installer wizard | `ajax.php:132-160`; `modules/install/ajax/ui.php`; `modules/install/ajax/maint.php:1-37` |
+| EP-027 | Installation test page (`installtest.php`) | Screen | IT Operations, unauthenticated | `installtest.php:14-70` |
+| EP-028 | Queue processor run, one task per invocation (`QueueCLI.php`) | Platform event | Cron or operator | `QueueCLI.php:40-66`; `lib/QueueProcessor.php:138-247` |
+| EP-029 | Database backup creation and download | Platform event | Administrator action in settings | `modules/settings/SettingsUI.php:2157-2188`; `modules/settings/ajax/backup.php:1-317`; `modules/install/backupDB.php:50-208` |
+| EP-030 | Version check and news retrieval against catsone.com | Platform event | Any dashboard load, at most once a day; also called on login and on a settings change | `lib/NewVersionCheck.php:34-163`; `lib/NewVersionCheck.php:141-163`; call sites `modules/home/` (`home`), `modules/settings/` (`administration`, `changeNewVersionCheck`, `changeSiteName`, `newInstallFinished`), `modules/login/` (`attemptLogin`) |
+| EP-031 | Résumé parsing request to the external SOAP service at `http://soap.resfly.com/parse.php` over plain HTTP | Service operation | A candidate uploading a CV, a recruiter adding one, or a bulk résumé import | `lib/ParseUtility.php:67-118`; `lib/ParseUtility.php:30-43`; `wsdl/parse.wsdl` (`soap:address`); `modules/careers/CareersUI.php:586`; `modules/candidates/CandidatesUI.php:1096`; `modules/import/` (`massImportDocument`) |
+
 ## Technology and Size
 
 One language stack, no application framework. Every area runs on the same PHP 8.4/8.5 runtime against MariaDB through hand-written SQL. Sizes are the measured outline of the tree at the commit read, not an estimate.
