@@ -5,7 +5,7 @@
 - **Milestone Target:** end-of-Survey milestone, not yet achieved
 
 ## Perimeter
-OpenCATS is one PHP application with two faces: an authenticated back office for Cuba Corp's recruiters and hiring managers, and a public careers portal with job feeds for candidates and job boards. Both faces run through the same front controllers and the same 41,415-line legacy library; no service boundary separates them. The boundary below is drawn from the files, not from the packaging.
+OpenCATS is one PHP application with two faces: an authenticated back office for Cuba Corp's recruiters and hiring managers, and a public careers portal with job feeds for candidates and for whoever fetches the feed URL. Both faces run through the same front controllers and the same 41,415-line legacy library; no service boundary separates them. The boundary below is drawn from the files, not from the packaging.
 
 ```plantuml
 @startuml
@@ -17,7 +17,7 @@ skinparam packageStyle rectangle
 actor "Back-office users\nrecruiters, hiring managers, admins" as USERS
 actor "Candidates" as CAND
 actor "IT Operations" as ITOPS
-actor "Job board" as BOARD
+actor "Anonymous reader\njob board, aggregator, feed reader" as BOARD
 actor "Cron / scheduler" as CRON
 
 package "OpenCATS — delivered system boundary" {
@@ -39,7 +39,7 @@ package "OpenCATS — delivered system boundary" {
   package "Domain and data access (lib/ 74 classes)" {
     [Legacy library\npersistence, search, statistics] as LIB
     [Session, users, ACL] as AUTH
-    [Presentation toolkit\nDataGrid, WebForm, Template] as TOOLKIT
+    [Presentation toolkit\nDataGrid, WebForm, Template, Hooks] as TOOLKIT
   }
 
   package "Supporting subsystems" {
@@ -56,10 +56,9 @@ package "OpenCATS — delivered system boundary" {
   folder "upload/\nCVs, images, backups" as FILES
 }
 
-cloud "catsone.com\nversion check" as CATSONE
-cloud "Sphinx daemon\nport 3312" as SPHINX
-cloud "Resume-parsing SOAP\nservice (wsdl/)" as PARSER
-cloud "Indeed / SimplyHired\njob feeds" as FEEDS
+cloud "catsone.com\nversion check and telemetry" as CATSONE
+cloud "Sphinx daemon\nport 3312 (dormant)" as SPHINX
+cloud "soap.resfly.com/parse.php\nrésumé parser over plain HTTP" as PARSER
 node "LDAP directory" as LDAP
 node "SMTP relay / sendmail" as SMTP
 artifact "antiword, pdftotext\nhtml2text, unrtf" as CONV
@@ -111,8 +110,8 @@ LIB --> CONV
 MAIL --> SMTP
 AUTH --> LDAP
 INST --> CATSONE
-XMLF --> FEEDS
 CAREERS --> PARSER
+IMPEXP --> PARSER
 RSS --> DB
 QUEUE --> IMPEXP
 QUEUE --> MAIL
@@ -128,6 +127,18 @@ note bottom of SPHINX
   ENABLE_SPHINX is false in config.php.
 end note
 
+note bottom of PARSER
+  The whole CV text is posted as the
+  contents part. The address is fixed in
+  wsdl/parse.wsdl, not configured.
+end note
+
+note right of XMLF
+  Inbound only. XmlTemplate::submitXMLFeeds()
+  is a hook dispatch with no body and
+  no caller: no outbound publication runs.
+end note
+
 note bottom of LDAP
   Reached only when AUTH_MODE is ldap;
   the shipped configuration is sql.
@@ -135,87 +146,6 @@ end note
 
 @enduml
 ```
-
-### Components
-
-| Component | Kind | Responsibility | Implemented by |
-|---|---|---|---|
-| Front controller and module router | Component | Single entry script: loads configuration, starts the session, rejects state-changing POSTs without a valid CSRF token, gates on pending schema migrations, then dispatches `m=` to one module UI class. Module discovery is a directory scan cached in the session. | `index.php:25-260`; `lib/ModuleUtility.php:30-119`; `lib/ModuleUtility.php:172-291` |
-| AJAX dispatcher | Component | Second entry script: resolves `f=module:function` to `modules/<module>/ajax/<function>.php` or `ajax/<function>.php`, validates the CSRF token for logged-in POSTs, and wraps output in the hook and whitespace filters. During installation only `install` actions pass. | `ajax.php:20-190` |
-| Module UI layer | Subsystem | Twenty-one modules, each a `*UI.php` class extending `UserInterface`, holding request handling and page rendering together. `CandidatesUI` (3,987 lines) and `SettingsUI` (3,691 lines) are the largest. | `modules/`: 75 PHP files, 33,685 lines; `modules/candidates/CandidatesUI.php:35-3985`; `modules/settings/SettingsUI.php:35-3689` |
-| Template and presentation toolkit | Layer | Server-side template rendering, datagrid generation and paging, form building and validation, header/footer and tab composition. Shared by every module. | `lib/Template.php:17-221`; `lib/DataGrid.php:21-3164`; `lib/WebForm.php:59-1552`; `lib/TemplateUtility.php:24-1493`; `lib/Pager.php:17-486` |
-| Browser script layer | Layer | Client-side behaviour: datagrid filters, calendar rendering, rich-text editing (SunEditor), chart rendering (Chart.js), form validation, career-portal forms. | `js/`: 39 files, 11,500 lines; `js/chartjs/`; `js/suneditor/`; `js/charts.js` |
-| Legacy domain and data-access library | Layer | The system's centre of gravity: entity persistence, search, statistics, export, import helpers, and the MySQLi wrapper every query passes through. | `lib/`: 74 PHP files, 41,415 lines, 1,296 definitions; `lib/DatabaseConnection.php:17-749` |
-| Session, identity and access control | Component | Session establishment and CSRF tokens, password hashing with migration of legacy hashes, login history, force-logout, per-action ACL resolution over the access-level ladder, optional LDAP bind. | `lib/Session.php:20-1183`; `lib/Users.php:40-1245`; `lib/ACL.php:12-92`; `lib/LDAP.php:8-141`; `lib/HashUtility.php:17-129` |
-| Candidate authorization | Component | The one centralised authorisation rule: a candidate record and its attachments are reachable only by the recorder/owner, administrators, and the hiring manager of a job order the candidate is in. | `lib/CandidateAuthorization.php:9-61`; `modules/attachments/AttachmentsUI.php:44-70` |
-| Candidate, job order and pipeline management | Component | Create, edit, delete and search of candidates and job orders; pipeline membership; status transitions and status history; ratings; duplicate detection and merge. | `lib/Candidates.php:25-1868`; `lib/JobOrders.php:35-856`; `lib/Pipelines.php:20-764`; `lib/JobOrderStatuses.php:40-169` |
-| Company, department and contact management | Component | Companies (Cuba Corp's departments), their sub-departments, and the contacts attached to them. | `lib/Companies.php:30-731`; `lib/Contacts.php:23-878` |
-| Activity and calendar | Component | Activity entries against any data item, the event calendar with reminders, and the scheduled reminder e-mail. | `lib/ActivityEntries.php:42-632`; `lib/Calendar.php:36-970`; `modules/calendar/tasks/Reminders.php:17-130` |
-| Attachment store and text extraction | Component | Writes uploads into a hashed directory under `upload/`, records MD5 and size, extracts plain text for indexing, de-duplicates by hash, streams a file back on retrieval. | `lib/Attachments.php:23-1341`; `lib/FileUtility.php:26-595`; `lib/DocumentToText.php:20-566`; `lib/FileCompressor.php:30-1551` |
-| Search | Component | Keyword, name, phone, e-mail and résumé-text search over candidates, companies, contacts and job orders, with saved searches and an optional Sphinx path. | `lib/Search.php:26-2011`; `lib/DatabaseSearch.php:17-445`; `lib/SavedLists.php:17-598` |
-| Mail composition and delivery | Component | Sends notification and status-change e-mail through PHP mail, sendmail or SMTP from configurable templates, and logs every message. | `lib/Mailer.php:39-356`; `lib/EmailTemplates.php:19-353` |
-| Statistics, dashboards, reports and charts | Component | Counts, submissions, placements, EEO and job-order reports as HTML and PDF, dashboard pipeline data, and the server-side chart payload behind Chart.js. | `lib/Statistics.php:20-957`; `lib/Dashboard.php:19-240`; `lib/Charts.php:15-144`; `modules/reports/ReportsUI.php:18-634` |
-| Import and export | Component | Delimited-file and bulk-résumé import with per-run error reporting and revert; CSV export of any data item type. | `modules/import/ImportUI.php:30-2168`; `lib/CandidatesImport.php:5-58`; `lib/CompaniesImport.php:5-57`; `lib/ContactsImport.php:5-55`; `lib/Export.php:22-153`; `modules/export/ExportUI.php:16-133` |
-| Careers portal | Subsystem | The public, unauthenticated job board: vacancy list and detail rendered from a template held in the database, optional candidate registration and login with CAPTCHA, résumé upload and application submission into the pipeline. | `modules/careers/CareersUI.php:31-2164`; `careers/index.php:1-19`; `lib/CareerPortal.php:19-425`; `modules/careers/DefaultTemplate.php` |
-| Job feeds (RSS and XML) | Component | Publishes public job orders as RSS and as templated XML for job boards, replaces template placeholders from the `joborder` row, and records each feed fetch. | `modules/rss/RssUI.php:17-125`; `modules/xml/XmlUI.php:24-296`; `lib/XmlJobExport.php:17-199`; `modules/xml/xml_templates/`; `wsdl/` |
-| Installer, schema and migrations | Subsystem | First-run installation (system check, database connectivity, schema load, optional components, mail, localization), upgrade of an existing installation, and per-module schema migration applied on demand. Database backup and restore run through the same module. | `installwizard.php:1-40`; `modules/install/Schema.php:13-2337`; `modules/install/ajax/ui.php:1010-1178`; `db/cats_schema.sql`; `lib/SchemaMigrationStatus.php:12-126`; `modules/install/scripts/` |
-| Queue and scheduled tasks | Component | A database-backed task queue: a CLI runner takes the next ready task, sets a lock, records the response, and periodically cleans up errored and old queues. One task is registered as recurring. | `QueueCLI.php:1-90`; `lib/QueueProcessor.php:19-625`; `modules/queue/tasks.php:1-22`; `modules/queue/lib/Task.php:12-77`; `modules/queue/tasks/CleanExceptions.php:17-77` |
-| Modernised entity layer | Component | A partial namespaced rewrite: PSR-4 repositories for Company and JobOrder, and the quick-action menu objects. The only code autoloaded through Composer. | `src/OpenCATS/Entity/`: 6 files; `src/OpenCATS/UI/`: 3 files; `composer.json:26-30` |
-| Automated test suites | Component | PHPUnit unit and integration suites, a Behat behavioural suite with a security profile, and the scripts that stand up the two-database test topology. | `src/OpenCATS/Tests/`: 48 files, 7,803 lines; `test/`: 24 files, 4,297 lines; `phpunit.xml.dist`; `test/behat.yml` |
-
-### External actors and systems
-
-| External actor or system | Reached through | Anchor |
-|---|---|---|
-| Candidates (public, unauthenticated) | Service — HTTP to the careers portal, from `careers/index.php` and `index.php?m=careers` | `careers/index.php:11-19`; `modules/careers/CareersUI.php:45-55`; `.iari/README.md:11` |
-| Recruiters, hiring managers and administrators (authenticated) | Service — HTTP to the front controller and the AJAX dispatcher | `index.php:100-260`; `ajax.php:20-190`; `modules/login/LoginUI.php:117-296` |
-| IT Operations | File — command-line execution of the queue runner and shell scripts; no web surface | `QueueCLI.php:10-16`; `scripts/`; `.iiari/README.md:10` |
-| Anonymous feed readers — job boards, aggregators and anyone else holding the URL (indeed and SimplyHired rows ship in `xml_feeds`) | Service — unauthenticated inbound HTTP GET of the RSS and XML feeds; the XML module sets `_authenticationRequired = false` and each fetch is logged. No outbound submission to a board is implemented. | `modules/xml/XmlUI.php:29-36`; `modules/xml/XmlUI.php:79-295`; `modules/rss/RssUI.php:17-125`; `db/cats_schema.sql` (`xml_feeds`, `xml_feed_submits`) |
-| catsone.com update and telemetry service | Remote call — plain socket HTTP GET to `www.catsone.com:80` carrying version, UID, PHP version, server software, user agent, site name and active-user count | `lib/NewVersionCheck.php:174-200`; `lib/NewVersionCheck.php:58-100`; `db/cats_schema.sql` (`system`) |
-| Sphinx full-text search daemon | Service — MySQL-protocol connection to `SPHINX_HOST:SPHINX_PORT` (3312); dormant because `ENABLE_SPHINX` is false | `config.php:78-85`; `lib/Search.php:1776-1970`; `config/sphinx/sphinx.conf` |
-| External résumé-parsing SOAP service at `http://soap.resfly.com/parse.php` | Remote call — `SoapClient` bound to `wsdl/parse.wsdl`, whose `soap:address` fixes the host; the whole CV text is sent as the `contents` part. The host is not configurable and the connection is not secured. | `wsdl/parse.wsdl` (`soap:address`); `lib/ParseUtility.php:30-43`; `lib/ParseUtility.php:67-118`; `wsdl/status.wsdl` |
-| LDAP directory | Service — `ldap_connect`, bind and search; used only when `AUTH_MODE` is `ldap` | `lib/LDAP.php:38-107`; `config.php:18-21`; `config.php:186-193` |
-| SMTP relay or sendmail | Messaging — PHPMailer over SMTP, or the `sendmail` binary | `lib/Mailer.php:166-247`; `config.php:145-170` |
-| Text-conversion executables (antiword, pdftotext, html2text, unrtf) | File — shell execution of configured binaries against an uploaded document | `lib/DocumentToText.php:328-365`; `config.php:38-56`; `lib/InstallationTests.php:615-812` |
-| MariaDB server | Data manager — a single MySQLi connection built from `config.php` constants | `lib/DatabaseConnection.php:88-124`; `config.php:14-17` |
-| Upload filesystem (`upload/`) | File — attachments written to and read from hashed directories under the application root | `lib/FileUtility.php:455-480`; `lib/Attachments.php:1239-1324`; `upload/.htaccess` |
-| nginx web server | Service — the only process exposed to the network; terminates HTTP/HTTPS and forwards to PHP | `docker/nginx-opencats.conf`; `docker/docker-compose.yml:1-12` |
-
-### Entry points
-
-| ID | Entry point | Kind | Initiated by | Anchor |
-|---|---|---|---|---|
-| EP-001 | Front controller: authenticated module screens selected by `m=` | Screen | Recruiters, hiring managers, administrators | `index.php:230-260`; `lib/ModuleUtility.php:30-59` |
-| EP-002 | AJAX dispatcher: `ajax.php?f=<module>:<function>` | Service operation | Browser scripts of the back office | `ajax.php:120-190` |
-| EP-003 | Login, logout and forgotten-password reset (`m=login`) | Screen | All back-office users | `modules/login/LoginUI.php:28-348` |
-| EP-004 | Home dashboard, quick search and saved searches (`m=home`) | Screen | All back-office users | `modules/home/HomeUI.php:31-394` |
-| EP-005 | Candidate list, show, add, edit, search, résumé view and duplicate merge (`m=candidates`) | Screen | Recruiters, hiring managers | `modules/candidates/CandidatesUI.php:63-424`; `:558-842`; `:2112-2407`; `:3825-3964` |
-| EP-006 | Job order list, show, add, edit, pipeline and candidate consideration (`m=joborders`) | Screen | Recruiters | `modules/joborders/JobOrdersUI.php:76-346`; `:387-570`; `:1242-1365` |
-| EP-007 | Company (department) list, show, add and edit (`m=companies`) | Screen | Recruiters | `modules/companies/CompaniesUI.php:50-184`; `:227-490` |
-| EP-008 | Contact list, show, add, edit, cold-call list and vCard download (`m=contacts`) | Screen | Recruiters | `modules/contacts/ContactsUI.php:59-184`; `:1076-1087`; `:1175-1248` |
-| EP-009 | Activity list, search, add and edit (`m=activity`) | Screen | Recruiters, hiring managers | `modules/activity/ActivityUI.php:41-251` |
-| EP-010 | Saved lists and list membership (`m=lists`) | Screen | Recruiters, hiring managers | `modules/lists/ListsUI.php:51-370` |
-| EP-011 | Calendar month, week and day views and event editing (`m=calendar`) | Screen | Recruiters, hiring managers | `modules/calendar/CalendarUI.php:35-77`; `:330-743` |
-| EP-012 | Reports, graph view, job-order report, EEO report and PDF output (`m=reports`) | Report | Recruiters, administrators, EEO officer | `modules/reports/ReportsUI.php:34-108`; `:430-633` |
-| EP-013 | CSV export of a data item type (`m=export`) | Report | Site administrators and above | `modules/export/ExportUI.php:29-120` |
-| EP-014 | Attachment retrieval by ID and directory hash (`m=attachments`) | Service operation | Authenticated users with candidate access | `modules/attachments/AttachmentsUI.php:34-143` |
-| EP-015 | Delimited-file and bulk-résumé import, error view and revert (`m=import`) | Screen | Recruiters, administrators | `modules/import/ImportUI.php:55-242`; `:1346-2167` |
-| EP-016 | Settings and administration: users, site, mail, career portal, templates, tags, extra fields, backups, login activity, item history (`m=settings`) | Screen | Site administrators and above | `modules/settings/SettingsUI.php:204-890`; `:2347-2513` |
-| EP-017 | Careers portal: vacancy list, vacancy detail and template selection (`m=careers`, `careers/index.php`) | Screen | Candidates (public) | `modules/careers/CareersUI.php:57-1085`; `careers/index.php:11-19` |
-| EP-018 | Career portal candidate registration and login (`p=candidateLogin`) | Service operation | Candidates (public) | `modules/careers/CareersUI.php:1128-1157`; `:2059-2136` |
-| EP-019 | Career portal application submission (`p=onApplyToJobOrder`) | Service operation | Candidates (public) | `modules/careers/CareersUI.php:1610-2001` |
-| EP-020 | Career portal CAPTCHA image (`p=captcha`) | Service operation | Candidates (public) | `modules/careers/CareersUI.php:1167-1178` |
-| EP-021 | Career portal profile view and update (`p=registeredCandidateProfile`, `p=onRegisteredCandidateProfile`) | Service operation | Registered candidates | `modules/careers/CareersUI.php:1000-1200` |
-| EP-022 | RSS job feed (`rss/index.php`, `m=rss`) | Report | Candidates, feed readers, aggregators (public) | `rss/index.php:11-18`; `modules/rss/RssUI.php:31-124` |
-| EP-023 | XML job feed with selectable template (`xml/index.php`, `m=xml`, `t=<template>`) | Report | Job boards and aggregators (public) | `xml/index.php:11-18`; `modules/xml/XmlUI.php:38-295` |
-| EP-024 | Submission of the XML feed to configured job boards | Platform event | Operator action in settings; posts to each feed's `post_url` | `lib/XmlJobExport.php:85-88`; `db/cats_schema.sql` (`xml_feeds`, `xml_feed_submits`) |
-| EP-025 | Installation and upgrade wizard (`installwizard.php`) | Screen | IT Operations, first installation or upgrade | `installwizard.php:1-40`; `modules/install/ajax/ui.php:1010-1178` |
-| EP-026 | Installer actions: system check, database connectivity, schema load, optional components, mail settings, maintenance (`ajax.php?f=install:*`) | Service operation | The installer wizard | `ajax.php:132-160`; `modules/install/ajax/ui.php`; `modules/install/ajax/maint.php:1-37` |
-| EP-027 | Installation test page (`installtest.php`) | Screen | IT Operations, unauthenticated | `installtest.php:14-70` |
-| EP-028 | Queue processor run, one task per invocation (`QueueCLI.php`) | Platform event | Cron or operator | `QueueCLI.php:40-66`; `lib/QueueProcessor.php:138-247` |
-| EP-029 | Database backup creation and download | Platform event | Administrator action in settings | `modules/settings/SettingsUI.php:2157-2188`; `modules/settings/ajax/backup.php:1-317`; `modules/install/backupDB.php:50-208` |
-| EP-030 | Version check and news retrieval against catsone.com | Platform event | Any dashboard load, at most once a day | `lib/NewVersionCheck.php:34-163` |
-| EP-031 | Résumé parsing request to the external SOAP service | Service operation | A candidate uploading a CV, or a recruiter importing one | `lib/ParseUtility.php:67-118`; `modules/careers/CareersUI.php:1840-1870` |
 
 ## Technology and Size
 
